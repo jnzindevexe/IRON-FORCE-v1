@@ -6,6 +6,7 @@ var target := Vector3.ZERO
 var wait_time := 0.0
 var player_ref: Node3D
 var bot_index := 0
+var plane_offset := 0.0
 var tagged_out := false
 var outside_zone_time := 0.0
 var tag_cooldown := 0.0
