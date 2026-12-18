@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const VISUAL_FACTORY = preload("res://scripts/visual_factory.gd")
+
 @export var walk_speed := 3.0
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var target := Vector3.ZERO
@@ -11,7 +13,8 @@ var tagged_out := false
 var outside_zone_time := 0.0
 var tag_cooldown := 0.0
 var dropping := true
-var visual: MeshInstance3D
+var visual: Node3D
+var animation_clock := 0.0
 
 func _ready() -> void:
 	var collision := CollisionShape3D.new()
@@ -21,15 +24,10 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.85
 	add_child(collision)
-	visual = MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.36
-	mesh.height = 1.65
-	visual.mesh = mesh
+	var hue := fposmod(float(bot_index)*0.071,1.0)
+	var uniform := Color.from_hsv(hue,0.55,0.78)
+	visual = VISUAL_FACTORY.create_character(uniform,uniform.lightened(0.30),Color("#c99472"),true)
 	visual.position.y = 0.85
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.from_hsv(fposmod(float(bot_index)*0.071,1.0),0.55,0.82)
-	visual.material_override = material
 	add_child(visual)
 	_choose_target()
 
@@ -62,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x=move_toward(velocity.x,0,walk_speed*delta*3)
 		velocity.z=move_toward(velocity.z,0,walk_speed*delta*3)
 	move_and_slide()
+	_animate_character(delta)
 	_try_tag_player()
 
 func begin_landing() -> void:
@@ -77,3 +76,18 @@ func _try_tag_player() -> void:
 	if global_position.distance_to(player_ref.global_position)<2.8 and player_ref.has_method("apply_tag"):
 		tag_cooldown=3.0
 		player_ref.apply_tag()
+
+func _animate_character(delta: float) -> void:
+	animation_clock += delta
+	if not is_instance_valid(visual):
+		return
+	var moving := Vector2(velocity.x,velocity.z).length()>0.5
+	var swing := sin(animation_clock*(10.0 if moving else 2.0))*(0.34 if moving else 0.025)
+	for limb_name in ["Arm_L","Leg_R"]:
+		var limb := visual.get_node_or_null(limb_name)
+		if limb:
+			limb.rotation.x = swing
+	for limb_name in ["Arm_R","Leg_L"]:
+		var limb := visual.get_node_or_null(limb_name)
+		if limb:
+			limb.rotation.x = -swing
