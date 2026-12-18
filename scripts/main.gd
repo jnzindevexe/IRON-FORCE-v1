@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
 const BOT_SCRIPT = preload("res://scripts/bot_agent.gd")
 const INVENTORY_SCRIPT = preload("res://scripts/inventory.gd")
+const VISUAL_FACTORY = preload("res://scripts/visual_factory.gd")
 
 const REGIONS = [
 	{"name":"VILA CENTRAL","pos":Vector2(-35,-25),"color":Color("#c7a77b"),"houses":9},
@@ -103,7 +104,11 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#b8c7d2")
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color("#a7bdc4")
+	env.fog_density = 0.0018
 	env_node.environment = env
 	add_child(env_node)
 	var sun := DirectionalLight3D.new()
@@ -124,6 +129,7 @@ func _build_world() -> void:
 		_build_region(region)
 	_build_bridges()
 	_build_forest()
+	_build_landmarks()
 	_build_safe_ring()
 
 func _build_region(region: Dictionary) -> void:
@@ -144,8 +150,7 @@ func _build_region(region: Dictionary) -> void:
 		var w := randf_range(7.0,11.0)
 		var d := randf_range(7.0,10.0)
 		var body_color: Color = region.color
-		_add_building("Casa_%s_%02d" % [region.name,i],Vector3(x,1.7,z),Vector3(w,3.4,d),body_color)
-		_add_box("Telhado_%s_%02d" % [region.name,i],Vector3(x,3.55,z),Vector3(w+0.7,0.35,d+0.7),Color("#765044"),false)
+		_add_building("Casa_%s_%02d" % [region.name,i],Vector3(x,1.7,z),Vector3(w,3.4,d),body_color,i)
 
 func _build_bridges() -> void:
 	for z in [-15.0, 100.0]:
@@ -154,7 +159,7 @@ func _build_bridges() -> void:
 			_add_box("Guarda_Ponte",Vector3(15+side*9,0.75,z),Vector3(0.35,1.1,11),Color("#574b3b"),false)
 
 func _build_forest() -> void:
-	var tree_counts := [110,180,260]
+	var tree_counts := [90,135,180]
 	var tree_count: int = tree_counts[clampi(int(save.get("quality",1)),0,2)]
 	for i in range(tree_count):
 		var angle := randf() * TAU
@@ -163,30 +168,10 @@ func _build_forest() -> void:
 		var z := sin(angle)*radius
 		if _near_region(x,z,32.0) or absf(z-45.0)<12.0 or absf(x-18.0)<10.0:
 			continue
-		var tree := Node3D.new()
+		var tree: Node3D = VISUAL_FACTORY.create_tree(randf_range(0.8,1.25),i%4)
 		tree.position = Vector3(x,0,z)
+		tree.rotation.y = randf()*TAU
 		add_child(tree)
-		var trunk := MeshInstance3D.new()
-		var trunk_mesh := CylinderMesh.new()
-		trunk_mesh.top_radius = 0.18
-		trunk_mesh.bottom_radius = 0.3
-		trunk_mesh.height = randf_range(2.0,3.0)
-		trunk.mesh = trunk_mesh
-		trunk.position.y = trunk_mesh.height*0.5
-		var bark := StandardMaterial3D.new()
-		bark.albedo_color = Color("#594331")
-		trunk.material_override = bark
-		tree.add_child(trunk)
-		var crown := MeshInstance3D.new()
-		var crown_mesh := SphereMesh.new()
-		crown_mesh.radius = randf_range(1.3,2.1)
-		crown_mesh.height = crown_mesh.radius*2.0
-		crown.mesh = crown_mesh
-		crown.position.y = trunk_mesh.height+0.65
-		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color("#285638")
-		crown.material_override = leaves
-		tree.add_child(crown)
 
 func _near_region(x: float,z: float,radius: float) -> bool:
 	for region in REGIONS:
@@ -241,24 +226,28 @@ func _add_box(label: String, at: Vector3, dimensions: Vector3, color: Color, col
 		root.add_child(shape)
 	add_child(root)
 
-func _add_building(label: String, at: Vector3, dimensions: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
+func _add_building(label: String, at: Vector3, dimensions: Vector3, color: Color, variant := 0) -> void:
+	var body: StaticBody3D = VISUAL_FACTORY.create_building(dimensions,color,variant)
 	body.name = label
 	body.position = at
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = dimensions
-	mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material_override = mat
-	body.add_child(mesh)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = dimensions
-	collision.shape = shape
-	body.add_child(collision)
 	add_child(body)
+
+func _build_landmarks() -> void:
+	for i in range(12):
+		var angle := TAU*float(i)/12.0
+		var x := cos(angle)*115.0
+		var z := sin(angle)*115.0
+		if i%3==0:
+			var lamp: Node3D = VISUAL_FACTORY.create_lamppost(4.6)
+			lamp.position = Vector3(x,0,z)
+			add_child(lamp)
+	for i in range(34):
+		var angle := randf()*TAU
+		var radius := randf_range(70.0,250.0)
+		var rock: Node3D = VISUAL_FACTORY.create_rock(randf_range(0.7,2.0))
+		rock.position = Vector3(cos(angle)*radius,0,sin(angle)*radius)
+		if not _near_region(rock.position.x,rock.position.z,35.0):
+			add_child(rock)
 
 func _clear_menu() -> void:
 	if is_instance_valid(menu_layer):
@@ -535,6 +524,8 @@ func _make_airplane() -> Node3D:
 	_add_aircraft_part(root,Vector3(0,0,0),Vector3(3,2,22),Color("#46534d"))
 	_add_aircraft_part(root,Vector3(0,0,1),Vector3(30,0.5,4),Color("#647267"))
 	_add_aircraft_part(root,Vector3(0,0,-10),Vector3(10,0.4,2),Color("#647267"))
+	_add_aircraft_part(root,Vector3(0,1.3,0),Vector3(2.4,0.8,8),Color("#a9b8b2"))
+	_add_aircraft_part(root,Vector3(0,0.4,10),Vector3(5,0.25,2),Color("#596c65"))
 	return root
 
 func _add_aircraft_part(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color) -> void:
