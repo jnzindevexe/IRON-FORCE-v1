@@ -10,6 +10,8 @@ var inventory_label: Label
 var status_label: Label
 var minimap: Control
 var toast_label: Label
+var sound_enabled := true
+var crouch_enabled := false
 
 func _ready() -> void:
 	_build_hud()
@@ -51,6 +53,11 @@ func _build_hud() -> void:
 	_add_direction_button(root,"▶",Vector2(148,-120),"right")
 	_add_action_button(root,"PULAR",Vector2(-126,-105),"jump")
 	_add_action_button(root,"MARCAR",Vector2(-126,-174),"tag")
+	_add_action_button(root,"KIT",Vector2(-126,-245),"med")
+	_add_action_button(root,"AGACHAR",Vector2(-126,-316),"crouch")
+	_add_action_button(root,"CHAT",Vector2(18,72),"chat")
+	_add_action_button(root,"SOM",Vector2(18,116),"sound")
+	_add_action_button(root,"TELA CHEIA",Vector2(18,160),"fullscreen")
 	_add_sprint_button(root)
 	_add_inventory_button(root)
 	toast_label=Label.new()
@@ -87,6 +94,22 @@ func _add_action_button(root: Control,caption: String,offset: Vector2,action: St
 			target_player.request_mobile_jump()
 		elif action=="tag" and is_instance_valid(main_controller):
 			main_controller.request_player_tag()
+		elif action=="med" and is_instance_valid(target_player):
+			if target_player.use_medkit(): show_toast("Kit médico utilizado.")
+			else: show_toast("Sem kit ou vidas completas.")
+		elif action=="crouch" and is_instance_valid(target_player):
+			crouch_enabled=not crouch_enabled
+			target_player.set_crouched(crouch_enabled)
+			show_toast("Postura baixa" if crouch_enabled else "Postura normal")
+		elif action=="chat":
+			show_toast("IRON FORCE: boa partida!")
+		elif action=="sound":
+			sound_enabled=not sound_enabled
+			AudioServer.set_bus_mute(0,not sound_enabled)
+			show_toast("Som ativado" if sound_enabled else "Som desativado")
+		elif action=="fullscreen":
+			var mode:=DisplayServer.window_get_mode()
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	)
 
 func _add_sprint_button(root: Control) -> void:
@@ -140,8 +163,27 @@ func _refresh_inventory(items: Array) -> void:
 	inventory_label.text="Nenhum item coletado" if items.is_empty() else "\n".join(items)
 
 func _toggle_map() -> void:
-	if is_instance_valid(minimap):
-		minimap.visible=not minimap.visible
+	if not is_instance_valid(minimap): return
+	var expanded:=bool(minimap.get("expanded"))
+	minimap.set("expanded",not expanded)
+	if expanded:
+		minimap.anchor_left=1.0
+		minimap.anchor_right=1.0
+		minimap.anchor_top=0.0
+		minimap.anchor_bottom=0.0
+		minimap.offset_left=-168
+		minimap.offset_right=-16
+		minimap.offset_top=16
+		minimap.offset_bottom=168
+	else:
+		minimap.anchor_left=0.5
+		minimap.anchor_right=0.5
+		minimap.anchor_top=0.5
+		minimap.anchor_bottom=0.5
+		minimap.offset_left=-180
+		minimap.offset_right=180
+		minimap.offset_top=-180
+		minimap.offset_bottom=180
 
 func show_toast(message: String) -> void:
 	if is_instance_valid(toast_label):
