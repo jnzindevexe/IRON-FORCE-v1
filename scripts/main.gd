@@ -402,7 +402,7 @@ func _show_chest() -> void:
 			_show_notice("Sem caixas. Jogue partidas para ganhar.")
 		else:
 			save.chests = int(save.chests)-1
-			var reward := [50,100,150,250,400].pick_random()
+			var reward: int = [50,100,150,250,400].pick_random()
 			save.coins = int(save.coins)+reward
 			_save()
 			_show_notice("Você recebeu %d moedas!" % reward)
