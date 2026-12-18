@@ -301,6 +301,7 @@ func _show_main_menu() -> void:
 func _show_lobby() -> void:
 	var panel := _make_screen("SALA DE ESPERA","Olá, %s  •  Nível %d" % [save.nickname,1+int(save.games/3)])
 	_add_button(panel,"⚡ DECOLAR — PARTIDA SOLO",func(): _start_loading())
+	_add_button(panel,"MODO RANQUEADO: %s" % ("ATIVADO" if bool(save.ranked) else "DESATIVADO"),func(): _toggle_ranked())
 	_add_button(panel,"LOJA DE VISUAIS",func(): _show_shop())
 	_add_button(panel,"MISSÕES",func(): _show_missions())
 	_add_button(panel,"EVENTOS E BÔNUS DIÁRIO",func(): _show_events())
@@ -310,6 +311,11 @@ func _show_lobby() -> void:
 	_add_button(panel,"PERFIL / ESTATÍSTICAS",func(): _show_profile())
 	_add_button(panel,"CONFIGURAÇÕES",func(): _show_settings())
 	_add_button(panel,"VOLTAR AO MENU",func(): _show_main_menu())
+
+func _toggle_ranked() -> void:
+	save.ranked = not bool(save.ranked)
+	_save()
+	_show_lobby()
 
 func _show_info() -> void:
 	var panel := _make_screen("IRON FORCE","Projeto nativo Godot 4 para Android. O mapa é composto por seis regiões, áreas de exploração, pontes, construções, floresta e zona segura. A disputa foi adaptada para um sistema esportivo de marcação, sem armas.")
@@ -422,6 +428,10 @@ func _show_friends() -> void:
 
 func _show_settings() -> void:
 	var panel := _make_screen("CONFIGURAÇÕES","Ajustes locais do jogo.")
+	_add_button(panel,"ALTERNAR TELA CHEIA",func():
+		var mode := DisplayServer.window_get_mode()
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	)
 	var quality := OptionButton.new()
 	quality.add_item("Gráficos baixos")
 	quality.add_item("Gráficos médios")
@@ -443,9 +453,8 @@ func _show_notice(message: String) -> void:
 	_add_button(panel,"CONTINUAR",func(): _show_lobby())
 
 func _start_loading() -> void:
-	_clear_menu()
-	loading_layer = menu_layer
 	var panel := _make_screen("IRON FORCE","PREPARANDO A PARTIDA...")
+	loading_layer = menu_layer
 	var bar := ProgressBar.new()
 	bar.max_value = 100
 	bar.custom_minimum_size = Vector2(300,24)
