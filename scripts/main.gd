@@ -154,7 +154,8 @@ func _build_bridges() -> void:
 			_add_box("Guarda_Ponte",Vector3(15+side*9,0.75,z),Vector3(0.35,1.1,11),Color("#574b3b"),false)
 
 func _build_forest() -> void:
-	var tree_count := [110,180,260][clampi(int(save.get("quality",1)),0,2)]
+	var tree_counts := [110,180,260]
+	var tree_count: int = tree_counts[clampi(int(save.get("quality",1)),0,2)]
 	for i in range(tree_count):
 		var angle := randf() * TAU
 		var radius := randf_range(90.0,255.0)
@@ -413,11 +414,11 @@ func _show_pass() -> void:
 	var xp := int(save.games)*5+int(save.tags)
 	var panel := _make_screen("PASSE BOOYAH","XP acumulado: %d • 5 XP por partida e 1 XP por marcação." % xp)
 	for level in range(1,7):
-		if int(save.pass)>=level:
+		if int(save["pass"])>=level:
 			_add_button(panel,"NÍVEL %d — RESGATADO" % level,func(): pass)
-		elif xp>=level*10 and int(save.pass)==level-1:
+		elif xp>=level*10 and int(save["pass"])==level-1:
 			_add_button(panel,"RESGATAR NÍVEL %d — +150 MOEDAS" % level,func():
-				save.pass = level
+				save["pass"] = level
 				save.coins = int(save.coins)+150
 				_save()
 				_show_pass()
