@@ -139,6 +139,43 @@ static func create_lamppost(height := 5.0) -> Node3D:
 	sphere(root,Vector3(0,height-0.16,0),0.24,Color("#f8d98b"),"LampGlow")
 	return root
 
+static func create_pickup(item_name: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Pickup_" + item_name.replace(" ","")
+	var colors := {
+		"Kit médico": Color("#d94e55"),
+		"Colete": Color("#e1a83f"),
+		"Mochila": Color("#4e9a85"),
+		"Bebida energética": Color("#4aa6db"),
+		"Suprimento": Color("#c9a56c")
+	}
+	var accent: Color = colors.get(item_name,Color("#c9a56c"))
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.46
+	ring.outer_radius = 0.52
+	ring.rings = 8
+	ring.ring_segments = 16
+	part(root,ring,Vector3(0,0.12,0),material(accent,true,0.45,true),Vector3.ZERO,"GlowRing")
+	match item_name:
+		"Kit médico":
+			box(root,Vector3(0,0.72,0),Vector3(0.72,0.62,0.48),Color("#f1eee4"),"MedicalCase")
+			box(root,Vector3(0,0.72,0.255),Vector3(0.16,0.48,0.035),accent,"MedicalCross")
+			box(root,Vector3(0,0.72,0.255),Vector3(0.46,0.16,0.035),accent,"MedicalCross")
+		"Colete":
+			box(root,Vector3(0,0.72,0),Vector3(0.68,0.72,0.30),accent,"VestBody")
+			box(root,Vector3(0,0.72,0.18),Vector3(0.18,0.52,0.04),Color("#f0d28a"),"VestStripe")
+		"Mochila":
+			box(root,Vector3(0,0.72,0),Vector3(0.62,0.72,0.38),accent,"PackBody")
+			box(root,Vector3(0,0.70,0.22),Vector3(0.38,0.28,0.06),Color("#d8e1cf"),"PackPocket")
+		"Bebida energética":
+			cylinder(root,Vector3(0,0.72,0),0.20,0.20,0.72,accent,"EnergyCan")
+			cylinder(root,Vector3(0,1.10,0),0.20,0.20,0.06,Color("#d8e1e3"),"CanTop")
+			box(root,Vector3(0,0.72,0.205),Vector3(0.18,0.22,0.025),Color("#f4f0d9"),"CanLabel")
+		_:
+			box(root,Vector3(0,0.72,0),Vector3(0.68,0.68,0.68),accent,"SupplyCrate")
+			box(root,Vector3(0,0.72,0.355),Vector3(0.72,0.12,0.045),Color("#e8d6a5"),"CrateBand")
+	return root
+
 static func create_parachute(color: Color) -> Node3D:
 	var root := Node3D.new()
 	root.name = "ParachuteRig"
