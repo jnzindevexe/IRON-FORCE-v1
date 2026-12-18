@@ -34,7 +34,7 @@ var match_running := false
 var match_time := 0.0
 var drop_timer := 0.0
 var zone_timer := 0.0
-var zone_radius := 230.0
+var zone_radius := 270.0
 var tagged_count := 0
 var match_start_count := 50
 var current_region := "VILA CENTRAL"
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 		drop_timer = -999.0
 	if zone_timer >= 1.0:
 		zone_timer = 0.0
-		zone_radius = maxf(72.0, 230.0 - match_time * 0.62)
+		zone_radius = maxf(72.0, 270.0 - match_time * 0.62)
 		_update_safe_ring()
 		_apply_zone_rules()
 	_update_region_label()
@@ -415,7 +415,7 @@ func _show_pass() -> void:
 	var panel := _make_screen("PASSE BOOYAH","XP acumulado: %d • 5 XP por partida e 1 XP por marcação." % xp)
 	for level in range(1,7):
 		if int(save["pass"])>=level:
-			_add_button(panel,"NÍVEL %d — RESGATADO" % level,func(): pass)
+			_add_button(panel,"NÍVEL %d — RESGATADO" % level,func(): _show_pass())
 		elif xp>=level*10 and int(save["pass"])==level-1:
 			_add_button(panel,"RESGATAR NÍVEL %d — +150 MOEDAS" % level,func():
 				save["pass"] = level
@@ -484,7 +484,7 @@ func _start_match() -> void:
 	match_time = 0.0
 	drop_timer = 0.0
 	zone_timer = 0.0
-	zone_radius = 230.0
+	zone_radius = 270.0
 	tagged_count = 0
 	inventory = Node.new()
 	inventory.name = "Inventory"
