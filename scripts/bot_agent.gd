@@ -46,7 +46,6 @@ func _physics_process(delta: float) -> void:
 		if global_position.y<=2.0:
 			dropping=false
 			parachute.visible=false
-		move_and_slide()
 		return
 	if not is_on_floor():
 		velocity.y-=gravity*delta
