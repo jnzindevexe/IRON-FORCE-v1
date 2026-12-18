@@ -55,9 +55,9 @@ func _build_hud() -> void:
 	_add_action_button(root,"MARCAR",Vector2(-126,-174),"tag")
 	_add_action_button(root,"KIT",Vector2(-126,-245),"med")
 	_add_action_button(root,"AGACHAR",Vector2(-126,-316),"crouch")
-	_add_action_button(root,"CHAT",Vector2(18,72),"chat")
-	_add_action_button(root,"SOM",Vector2(18,116),"sound")
-	_add_action_button(root,"TELA CHEIA",Vector2(18,160),"fullscreen")
+	_add_top_action_button(root,"CHAT",Vector2(18,82),"chat")
+	_add_top_action_button(root,"SOM",Vector2(18,126),"sound")
+	_add_top_action_button(root,"TELA CHEIA",Vector2(18,170),"fullscreen")
 	_add_sprint_button(root)
 	_add_inventory_button(root)
 	toast_label=Label.new()
@@ -89,28 +89,37 @@ func _add_action_button(root: Control,caption: String,offset: Vector2,action: St
 	button.size=Vector2(104,58)
 	button.position=Vector2(get_viewport().get_visible_rect().size.x,get_viewport().get_visible_rect().size.y)+offset
 	root.add_child(button)
-	button.pressed.connect(func():
-		if action=="jump" and is_instance_valid(target_player):
-			target_player.request_mobile_jump()
-		elif action=="tag" and is_instance_valid(main_controller):
-			main_controller.request_player_tag()
-		elif action=="med" and is_instance_valid(target_player):
-			if target_player.use_medkit(): show_toast("Kit médico utilizado.")
-			else: show_toast("Sem kit ou vidas completas.")
-		elif action=="crouch" and is_instance_valid(target_player):
-			crouch_enabled=not crouch_enabled
-			target_player.set_crouched(crouch_enabled)
-			show_toast("Postura baixa" if crouch_enabled else "Postura normal")
-		elif action=="chat":
-			show_toast("IRON FORCE: boa partida!")
-		elif action=="sound":
-			sound_enabled=not sound_enabled
-			AudioServer.set_bus_mute(0,not sound_enabled)
-			show_toast("Som ativado" if sound_enabled else "Som desativado")
-		elif action=="fullscreen":
-			var mode:=DisplayServer.window_get_mode()
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
-	)
+	button.pressed.connect(func(): _perform_action(action))
+
+func _add_top_action_button(root: Control,caption: String,at: Vector2,action: String) -> void:
+	var button:=Button.new()
+	button.text=caption
+	button.size=Vector2(92,38)
+	button.position=at
+	root.add_child(button)
+	button.pressed.connect(func(): _perform_action(action))
+
+func _perform_action(action: String) -> void:
+	if action=="jump" and is_instance_valid(target_player):
+		target_player.request_mobile_jump()
+	elif action=="tag" and is_instance_valid(main_controller):
+		main_controller.request_player_tag()
+	elif action=="med" and is_instance_valid(target_player):
+		if target_player.use_medkit(): show_toast("Kit médico utilizado.")
+		else: show_toast("Sem kit ou vidas completas.")
+	elif action=="crouch" and is_instance_valid(target_player):
+		crouch_enabled=not crouch_enabled
+		target_player.set_crouched(crouch_enabled)
+		show_toast("Postura baixa" if crouch_enabled else "Postura normal")
+	elif action=="chat":
+		show_toast("IRON FORCE: boa partida!")
+	elif action=="sound":
+		sound_enabled=not sound_enabled
+		AudioServer.set_bus_mute(0,not sound_enabled)
+		show_toast("Som ativado" if sound_enabled else "Som desativado")
+	elif action=="fullscreen":
+		var mode:=DisplayServer.window_get_mode()
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _add_sprint_button(root: Control) -> void:
 	var button:=Button.new()
