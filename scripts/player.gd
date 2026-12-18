@@ -11,7 +11,7 @@ var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var camera_pivot: Node3D
 var camera: Camera3D
 var visual: Node3D
-var parachute: MeshInstance3D
+var parachute: Node3D
 var dropping := true
 var landed := false
 var lives := 3
@@ -40,11 +40,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -12.0
 		velocity.x = mobile_direction.x * 3.0
 		velocity.z = mobile_direction.y * 3.0
+		move_and_slide()
 		if global_position.y <= 2.0:
 			dropping = false
 			landed = true
 			parachute.visible = false
 			velocity.y = 0
+		_animate_character(delta)
+		return
 	else:
 		if not is_on_floor():
 			velocity.y -= gravity*delta
@@ -125,6 +128,7 @@ func _create_character() -> void:
 	add_child(collision)
 	visual = VISUAL_FACTORY.create_character(skin_color,Color("#45c4d8"),Color("#c99472"),false)
 	visual.position.y = 0.9
+	visual.scale = Vector3(0.9,0.72,0.9)
 	add_child(visual)
 
 func use_medkit() -> bool:
@@ -138,17 +142,7 @@ func use_medkit() -> bool:
 	return false
 
 func _create_parachute() -> void:
-	parachute = MeshInstance3D.new()
-	var dome := SphereMesh.new()
-	dome.radius = 3.0
-	dome.height = 1.7
-	parachute.mesh = dome
-	parachute.position = Vector3(0,4.4,0)
-	parachute.scale = Vector3(1.0,0.45,1.0)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#e7b33e")
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	parachute.material_override = material
+	parachute = VISUAL_FACTORY.create_parachute(Color("#e7b33e"))
 	add_child(parachute)
 
 func _create_camera() -> void:
