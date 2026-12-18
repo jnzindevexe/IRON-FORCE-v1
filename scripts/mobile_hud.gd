@@ -34,6 +34,7 @@ func _build_hud() -> void:
 	minimap.set_script(preload("res://scripts/minimap.gd"))
 	minimap.set("player_node",target_player)
 	minimap.set("bot_nodes",bot_nodes)
+	minimap.set("main_controller",main_controller)
 	minimap.anchor_left=1.0
 	minimap.anchor_right=1.0
 	minimap.offset_left=-168
