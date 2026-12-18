@@ -11,6 +11,10 @@ func _ready() -> void:
 	custom_minimum_size=Vector2(150,150)
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(get_parent()) and get_parent().get_parent().has_method("get"):
+		var controller: Node = get_parent().get_parent()
+		if controller.get("zone_radius")!=null:
+			safe_radius=float(controller.get("zone_radius"))
 	queue_redraw()
 
 func _draw() -> void:
