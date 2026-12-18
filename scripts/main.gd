@@ -109,7 +109,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48,-32,0)
 	sun.light_energy = 1.25
-	sun.shadow_enabled = true
+	sun.shadow_enabled = int(save.get("quality",1))>0
 	add_child(sun)
 
 func _build_world() -> void:
@@ -154,7 +154,8 @@ func _build_bridges() -> void:
 			_add_box("Guarda_Ponte",Vector3(15+side*9,0.75,z),Vector3(0.35,1.1,11),Color("#574b3b"),false)
 
 func _build_forest() -> void:
-	for i in range(260):
+	var tree_count := [110,180,260][clampi(int(save.get("quality",1)),0,2)]
+	for i in range(tree_count):
 		var angle := randf() * TAU
 		var radius := randf_range(90.0,255.0)
 		var x := cos(angle)*radius
