@@ -21,3 +21,6 @@ jobs:
           include-templates: false
       - name: Import and parse project
         run: godot --headless --editor --path . --quit
+
+      - name: Run main scene smoke test
+        run: godot --headless --path . --quit-after 120
