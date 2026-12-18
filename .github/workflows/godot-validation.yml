@@ -24,3 +24,5 @@ jobs:
 
       - name: Run main scene smoke test
         run: godot --headless --path . --quit-after 120
+      - name: Start a match and verify 49 AI participants
+        run: godot --headless --path . --script res://tests/smoke_match.gd
