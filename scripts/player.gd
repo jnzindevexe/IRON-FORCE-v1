@@ -14,6 +14,7 @@ var dropping := true
 var landed := false
 var lives := 3
 var tag_cooldown := 0.0
+var crouched := false
 var skin_color := Color("#34495e")
 
 func _ready() -> void:
@@ -45,6 +46,8 @@ func _physics_process(delta: float) -> void:
 		direction.y = 0
 		direction = direction.normalized()
 		var speed := sprint_speed if mobile_sprint or Input.is_action_pressed("sprint") else move_speed
+		if crouched:
+			speed *= 0.48
 		if direction.length()>0.05:
 			velocity.x = direction.x*speed
 			velocity.z = direction.z*speed
@@ -74,6 +77,9 @@ func request_mobile_jump() -> void:
 
 func set_mobile_sprint(value: bool) -> void:
 	mobile_sprint = value
+
+func set_crouched(value: bool) -> void:
+	crouched = value
 
 func apply_tag() -> void:
 	if tag_cooldown > 0:
@@ -123,6 +129,16 @@ func _create_character() -> void:
 	pack_mat.albedo_color = Color("#4d5947")
 	pack.material_override = pack_mat
 	visual.add_child(pack)
+
+func use_medkit() -> bool:
+	if lives>=3:
+		return false
+	var controller := get_parent()
+	var inv := controller.get_node_or_null("Inventory") if controller else null
+	if inv and inv.remove_item_by_name("Kit médico"):
+		lives = mini(3,lives+1)
+		return true
+	return false
 
 func _create_parachute() -> void:
 	parachute = MeshInstance3D.new()
