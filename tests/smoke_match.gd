@@ -4,7 +4,8 @@ func _initialize() -> void:
 	call_deferred("_run_match_smoke_test")
 
 func _run_match_smoke_test() -> void:
-	var game := load("res://scenes/main.tscn").instantiate()
+	var packed_scene: PackedScene = load("res://scenes/main.tscn")
+	var game: Node = packed_scene.instantiate()
 	root.add_child(game)
 	await process_frame
 	game.call("_start_match")
