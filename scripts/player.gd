@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const VISUAL_FACTORY = preload("res://scripts/visual_factory.gd")
+
 @export var move_speed := 7.0
 @export var sprint_speed := 10.0
 @export var jump_velocity := 5.0
@@ -17,6 +19,7 @@ var tag_cooldown := 0.0
 var crouched := false
 var skin_color := Color("#34495e")
 var look_sensitivity := 0.003
+var animation_clock := 0.0
 
 func _ready() -> void:
 	_make_input_actions()
@@ -65,6 +68,22 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("jump") and is_on_floor():
 			velocity.y = jump_velocity
 	move_and_slide()
+	_animate_character(delta)
+
+func _animate_character(delta: float) -> void:
+	animation_clock += delta
+	if not is_instance_valid(visual):
+		return
+	var moving := Vector2(velocity.x,velocity.z).length()>0.8 and not dropping
+	var swing := sin(animation_clock*(12.0 if moving else 2.0))*(0.42 if moving else 0.035)
+	for limb_name in ["Arm_L","Leg_R"]:
+		var limb := visual.get_node_or_null(limb_name)
+		if limb:
+			limb.rotation.x = swing
+	for limb_name in ["Arm_R","Leg_L"]:
+		var limb := visual.get_node_or_null(limb_name)
+		if limb:
+			limb.rotation.x = -swing
 
 func begin_landing() -> void:
 	if not dropping:
@@ -104,38 +123,9 @@ func _create_character() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
-	visual = Node3D.new()
+	visual = VISUAL_FACTORY.create_character(skin_color,Color("#45c4d8"),Color("#c99472"),false)
 	visual.position.y = 0.9
 	add_child(visual)
-	var torso := MeshInstance3D.new()
-	var body := CapsuleMesh.new()
-	body.radius = 0.4
-	body.height = 1.2
-	torso.mesh = body
-	torso.position.y = 0.05
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = skin_color
-	torso.material_override = cloth
-	visual.add_child(torso)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.24
-	head_mesh.height = 0.48
-	head.mesh = head_mesh
-	head.position.y = 0.86
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color("#c99472")
-	head.material_override = skin
-	visual.add_child(head)
-	var pack := MeshInstance3D.new()
-	var pack_mesh := BoxMesh.new()
-	pack_mesh.size = Vector3(0.55,0.62,0.25)
-	pack.mesh = pack_mesh
-	pack.position = Vector3(0,0.12,-0.3)
-	var pack_mat := StandardMaterial3D.new()
-	pack_mat.albedo_color = Color("#4d5947")
-	pack.material_override = pack_mat
-	visual.add_child(pack)
 
 func use_medkit() -> bool:
 	if lives>=3:
