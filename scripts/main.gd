@@ -493,6 +493,7 @@ func _start_match() -> void:
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
 	player.set("skin_color",SKINS[int(save.skin)].color)
+	player.set("look_sensitivity",0.003*float(save.get("sensitivity",1.0)))
 	player.position = Vector3(-230,150,randf_range(-100,100))
 	add_child(player)
 	safe_ring.visible = true
