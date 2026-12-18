@@ -139,6 +139,29 @@ static func create_lamppost(height := 5.0) -> Node3D:
 	sphere(root,Vector3(0,height-0.16,0),0.24,Color("#f8d98b"),"LampGlow")
 	return root
 
+static func create_parachute(color: Color) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ParachuteRig"
+	var canopy := SphereMesh.new()
+	canopy.radius = 1.55
+	canopy.height = 0.95
+	canopy.radial_segments = 16
+	canopy.rings = 8
+	var dome := part(root,canopy,Vector3(0,2.8,0),material(color,0.0,0.72),Vector3.ZERO,"Canopy")
+	dome.scale = Vector3(1.0,0.48,1.0)
+	for x_side in [-1.0,1.0]:
+		for z_side in [-1.0,1.0]:
+			var start := Vector3(x_side*1.05,2.45,z_side*0.72)
+			var finish := Vector3(0.0,0.78,0.0)
+			var direction := finish-start
+			var cable := CylinderMesh.new()
+			cable.top_radius = 0.012
+			cable.bottom_radius = 0.012
+			cable.height = direction.length()
+			var line := part(root,cable,(start+finish)*0.5,material(Color("#e5e6dc")),Vector3.ZERO,"SuspensionLine")
+			line.quaternion = Quaternion(Vector3.UP,direction.normalized())
+	return root
+
 static func create_rock(scale_value := 1.0) -> Node3D:
 	var root := Node3D.new()
 	var mesh := SphereMesh.new()
