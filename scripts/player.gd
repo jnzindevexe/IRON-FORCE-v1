@@ -16,12 +16,19 @@ var lives := 3
 var tag_cooldown := 0.0
 var crouched := false
 var skin_color := Color("#34495e")
+var look_sensitivity := 0.003
 
 func _ready() -> void:
 	_make_input_actions()
 	_create_character()
 	_create_camera()
 	_create_parachute()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
+		var movement: Vector2 = event.relative
+		camera_pivot.rotate_y(-movement.x*look_sensitivity)
+		camera.rotation.x=clampf(camera.rotation.x-movement.y*look_sensitivity,-0.85,0.25)
 
 func _physics_process(delta: float) -> void:
 	if tag_cooldown > 0:
