@@ -15,6 +15,7 @@ var tag_cooldown := 0.0
 var dropping := true
 var visual: Node3D
 var animation_clock := 0.0
+var parachute: Node3D
 
 func _ready() -> void:
 	var collision := CollisionShape3D.new()
@@ -28,7 +29,10 @@ func _ready() -> void:
 	var uniform := Color.from_hsv(hue,0.55,0.78)
 	visual = VISUAL_FACTORY.create_character(uniform,uniform.lightened(0.30),Color("#c99472"),true)
 	visual.position.y = 0.85
+	visual.scale = Vector3(0.9,0.72,0.9)
 	add_child(visual)
+	parachute = VISUAL_FACTORY.create_parachute(uniform.lightened(0.2))
+	add_child(parachute)
 	_choose_target()
 
 func _physics_process(delta: float) -> void:
@@ -38,8 +42,10 @@ func _physics_process(delta: float) -> void:
 		tag_cooldown-=delta
 	if dropping:
 		velocity.y=-10.5
+		move_and_slide()
 		if global_position.y<=2.0:
 			dropping=false
+			parachute.visible=false
 		move_and_slide()
 		return
 	if not is_on_floor():
@@ -65,6 +71,8 @@ func _physics_process(delta: float) -> void:
 
 func begin_landing() -> void:
 	dropping=true
+	if is_instance_valid(parachute):
+		parachute.visible=true
 
 func _choose_target() -> void:
 	target=Vector3(randf_range(-220,220),0,randf_range(-220,220))
