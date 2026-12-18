@@ -424,7 +424,7 @@ func _show_pass() -> void:
 				_show_pass()
 			)
 		else:
-			_add_button(panel,"NÍVEL %d — %d XP" % [level,level*10],func(): pass)
+			_add_button(panel,"NÍVEL %d — %d XP" % [level,level*10],func(): _show_pass())
 	_add_button(panel,"VOLTAR",func(): _show_lobby())
 
 func _show_friends() -> void:
@@ -447,14 +447,20 @@ func _show_settings() -> void:
 	quality.add_item("Gráficos altos")
 	quality.select(int(save.get("quality",1)))
 	panel.add_child(quality)
-	quality.item_selected.connect(func(index): save.quality=index; _save())
+	quality.item_selected.connect(func(index):
+		save.quality=index
+		_save()
+	)
 	var sensitivity := HSlider.new()
 	sensitivity.min_value = 0.5
 	sensitivity.max_value = 2.0
 	sensitivity.step = 0.1
 	sensitivity.value = float(save.get("sensitivity",1.0))
 	panel.add_child(sensitivity)
-	sensitivity.value_changed.connect(func(value): save.sensitivity=value; _save())
+	sensitivity.value_changed.connect(func(value):
+		save.sensitivity=value
+		_save()
+	)
 	_add_button(panel,"VOLTAR",func(): _show_lobby())
 
 func _show_notice(message: String) -> void:
