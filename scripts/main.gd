@@ -53,6 +53,12 @@ func _process(delta: float) -> void:
 	match_time += delta
 	drop_timer += delta
 	zone_timer += delta
+	if drop_timer <= 5.0 and is_instance_valid(plane):
+		var flight_x := lerpf(-230.0,230.0,clampf(drop_timer/5.0,0.0,1.0))
+		plane.position.x = flight_x
+		if is_instance_valid(player): player.position.x = flight_x
+		for bot in bots:
+			if is_instance_valid(bot): bot.position.x = flight_x + float(bot.get("plane_offset"))
 	if drop_timer > 5.0:
 		if is_instance_valid(player) and player.has_method("begin_landing"):
 			player.begin_landing()
@@ -201,6 +207,7 @@ func _build_safe_ring() -> void:
 	material.emission_enabled = true
 	material.emission = Color("#ffb52e")
 	safe_ring.material_override = material
+	safe_ring.visible = false
 	add_child(safe_ring)
 	_update_safe_ring()
 
@@ -484,9 +491,10 @@ func _start_match() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
+	player.set("skin_color",SKINS[int(save.skin)].color)
 	player.position = Vector3(-230,150,randf_range(-100,100))
 	add_child(player)
-	player.set("skin_color",SKINS[int(save.skin)].color)
+	safe_ring.visible = true
 	for i in range(49):
 		var bot := CharacterBody3D.new()
 		bot.name = "Participante_%02d" % (i+2)
@@ -494,6 +502,7 @@ func _start_match() -> void:
 		bot.position = Vector3(-230+randf_range(-5,5),150+randf_range(-2,2),randf_range(-100,100))
 		bot.set("player_ref",player)
 		bot.set("bot_index",i)
+		bot.set("plane_offset",randf_range(-5.0,5.0))
 		add_child(bot)
 		bots.append(bot)
 	for i in range(72):
@@ -594,6 +603,7 @@ func _end_match(won: bool) -> void:
 	if not match_running:
 		return
 	match_running = false
+	if is_instance_valid(safe_ring): safe_ring.visible = false
 	var reward := 300 if won else 50
 	if bool(save.ranked):
 		reward = int(reward*1.5)
@@ -610,6 +620,7 @@ func _end_match(won: bool) -> void:
 
 func _return_to_lobby() -> void:
 	match_running = false
+	if is_instance_valid(safe_ring): safe_ring.visible = false
 	_clear_match_nodes()
 	_show_lobby()
 
